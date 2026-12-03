@@ -1,0 +1,86 @@
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    // Loom adds Minecraft's and Fabric's repositories itself.
+}
+
+// ---------------------------------------------------------------------------------------------
+// VexBot is not published to Maven. Drop the jar you run on your server into libs/ - it is only used
+// to compile against and to launch the dev server; it is never bundled into the VexPad jar.
+// ---------------------------------------------------------------------------------------------
+def vexbotJars = fileTree(dir: 'libs', include: 'vexbot*.jar').files.toList().sort()
+if (vexbotJars.isEmpty()) {
+    logger.warn('VexPad: no VexBot jar found in libs/. Copy vexbot-3.2.5+mc1.21.11.jar there before running "gradle build".')
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    vexbotJars.each {
+        modCompileOnly files(it)
+        modLocalRuntime files(it)
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+    from('LICENSE') {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Tests for the pure-Java engine (vexpad.core). They need neither Minecraft nor VexBot, so they live
+// in their own source set and run with `gradle selfTest` (also part of `gradle check`).
+// ---------------------------------------------------------------------------------------------
+sourceSets {
+    test {
+        java.srcDirs = []          // src/test/java is compiled by coreTest below instead
+    }
+    coreTest {
+        java {
+            srcDirs = ['src/main/java', 'src/test/java']
+            include 'vexpad/core/**'
+        }
+    }
+}
+
+tasks.register('selfTest', JavaExec) {
+    group = 'verification'
+    description = 'Runs the dependency-free tests of the pad engine.'
+    classpath = sourceSets.coreTest.runtimeClasspath
+    mainClass = 'vexpad.core.PadEngineSelfTest'
+}
+tasks.named('check') {
+    dependsOn 'selfTest'
+}

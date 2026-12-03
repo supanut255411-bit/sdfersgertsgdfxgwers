@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "vexpad",
+  "version": "${version}",
+  "name": "VexPad",
+  "description": "Spawn pads for VexBot: named pads that keep a set number of bots alive, respawn killed bots after a delay, and can hide join/leave/death messages and assign a VexBot team and kits.",
+  "authors": [],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "vexpad.VexPadMod"
+    ]
+  },
+  "mixins": [
+    "vexpad.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "vexbot": "~3.2.5"
+  }
+}
