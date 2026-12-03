@@ -46,7 +46,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 9.2.1
+          gradle-version: 9.9.2
 
       - name: Build
         working-directory: ${{ steps.project.outputs.dir }}
@@ -72,14 +72,14 @@ jobs:
         run: |
           for f in dist/*.jar; do
             unzip -l "$f" | grep -q "fabric.mod.json" || { echo "$f has no fabric.mod.json"; exit 1; }
-            unzip -l "$f" | grep -q "vexpath.mixins.json" || { echo "$f has no mixins json"; exit 1; }
-            unzip -l "$f" | grep -q "vexpath/mc/VexPathMod.class" || { echo "$f has no mod classes"; exit 1; }
+           unzip -l "$f" | grep -q "vexpad.mixins.json" || { echo "$f has no mixins json"; exit 1; }
+           unzip -l "$f" | grep -q "vexpad/VexPadMod.class" || { echo "$f has no mod classes"; exit 1; }
           done
 
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
         with:
-          name: vexpath-jar
+          name: vexpad-jar
           path: ${{ steps.project.outputs.dir }}/dist/*.jar
           if-no-files-found: error
 
